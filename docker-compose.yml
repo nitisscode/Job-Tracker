@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:17
+    container_name: jobtracker-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: jobtracker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      # Host port 5434: 5432 is already used by local PostgreSQL / other containers.
+      - "5434:5432"
+    volumes:
+      - jobtracker_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d jobtracker"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  jobtracker_data:

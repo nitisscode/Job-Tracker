@@ -1,0 +1,54 @@
+---
+description: JobTracker project-wide development rules
+alwaysApply: true
+---
+
+# Project: JobTracker
+
+Build a personal job application tracking platform.
+
+## Architecture
+- Backend: Python, Django 5.2, Django REST Framework.
+- Frontend: React, TypeScript, Vite.
+- Database: PostgreSQL.
+- Authentication: JWT using SimpleJWT.
+- Browser extension: Chrome Manifest V3.
+- Architecture: Modular monolith.
+- This repository is the Django backend root. Django files (`config/`, `apps/`, `manage.py`) live at the repo root. The React dashboard lives in `D:\projects\Job-Tracker-Web`. The Chrome extension lives in `D:\projects\Job-Tracker-ext`, with files at that repo root.
+
+## Backend conventions
+- Follow Django and DRF best practices.
+- Use separate Django apps for separate domains.
+- Keep business logic out of views and serializers where appropriate.
+- Use serializers for input validation.
+- Use service functions for non-trivial business operations.
+- Use UUID primary keys for business entities.
+- Use timezone-aware datetimes.
+- Use environment variables for secrets and configuration.
+- Never commit .env files.
+- Enforce user-level data isolation.
+- Use select_related and prefetch_related when appropriate.
+- Add database indexes based on actual query patterns.
+- Write meaningful tests for business logic and API permissions.
+
+## Frontend conventions
+- Use React with TypeScript.
+- Use reusable components.
+- Keep API calls separate from UI components.
+- Use typed API responses.
+- Handle loading, error and empty states.
+- Keep authentication handling centralized.
+- Use environment variables for API URLs.
+
+## General rules
+- Do not over-engineer.
+- Do not introduce microservices.
+- Do not add dependencies without explaining why.
+- Do not modify unrelated files.
+- Never invent APIs or database fields.
+- Explain architectural decisions before significant changes.
+- Implement one feature at a time.
+- Run relevant tests and report their results.
+- Never claim a test passed unless it was actually executed.
+- Do not silently change existing database schemas or API contracts.
+- Finish the current phase with working code before starting the next phase.
