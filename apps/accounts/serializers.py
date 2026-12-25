@@ -55,6 +55,7 @@ class UserSettingsSerializer(serializers.ModelSerializer):
             "default_page_size",
             "email_notifications",
             "default_job_status",
+            "autofill_enabled",
         )
 
     def validate_default_page_size(self, value):

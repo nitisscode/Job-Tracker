@@ -37,6 +37,28 @@ class JobAPITests(TestCase):
         )
         self.assertEqual(duplicate.status_code, 400)
 
+    def test_spa_hash_job_urls_are_distinct(self):
+        first = self.client.post(
+            "/api/jobs/",
+            {
+                **self.payload,
+                "job_url": "https://www1.jobdiva.com/portal/?a=portal-token#/jobs/111",
+            },
+            format="json",
+        )
+        second = self.client.post(
+            "/api/jobs/",
+            {
+                **self.payload,
+                "job_title": "Another Role",
+                "job_url": "https://www1.jobdiva.com/portal/?a=portal-token#/jobs/222?jobtitle=Another",
+            },
+            format="json",
+        )
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(second.status_code, 201)
+        self.assertEqual(JobApplication.objects.filter(user=self.user).count(), 2)
+
     def test_salary_validation(self):
         response = self.client.post(
             "/api/jobs/",
@@ -84,6 +106,13 @@ class JobAPITests(TestCase):
         self.assertEqual(filtered.status_code, 200)
         self.assertEqual(filtered.data["count"], 2)
         self.assertEqual(len(filtered.data["results"]), 1)
+
+    def test_visited_status_is_accepted(self):
+        response = self.client.post("/api/jobs/", {**self.payload, "status": "visited"}, format="json")
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["status"], "visited")
+        stats = self.client.get("/api/dashboard/stats/")
+        self.assertEqual(stats.data["by_status"]["visited"], 1)
 
     def test_dashboard_stats_are_user_scoped(self):
         self.client.post("/api/jobs/", self.payload, format="json")

@@ -25,7 +25,7 @@ class JobApplicationViewSet(viewsets.ModelViewSet):
     pagination_class = JobPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ["status", "source", "location", "work_mode", "employment_type"]
-    search_fields = ["company_name", "job_title", "source", "location"]
+    search_fields = ["company_name", "job_title", "source", "location", "job_url"]
     ordering_fields = ["created_at", "updated_at", "company_name", "job_title"]
     ordering = ["-created_at"]
     http_method_names = ["get", "post", "put", "patch", "delete", "head", "options"]

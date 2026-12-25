@@ -20,6 +20,7 @@ class JobApplication(models.Model):
         OTHER = "other", "Other"
 
     class Status(models.TextChoices):
+        VISITED = "visited", "Visited"
         SAVED = "saved", "Saved"
         APPLIED = "applied", "Applied"
         INTERVIEWING = "interviewing", "Interviewing"

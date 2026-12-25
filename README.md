@@ -77,7 +77,7 @@ python manage.py runserver
 ## What exists
 
 - Email signup and password login
-- Email OTP login with hashed, low-iteration OTP codes
+- Email OTP login with hashed, low-iteration OTP codes, sent through Resend when `RESEND_API_KEY` is set
 - User profile and settings
 - Job applications from any portal, with duplicate detection
 - Activity history, dashboard stats, filtering, search, and pagination

@@ -36,7 +36,7 @@ Returns `201` with `user` and `tokens`.
 { "email": "ada@example.com" }
 ```
 
-Always returns the same success message. The OTP is stored hashed with `pbkdf2_otp_sha256` (1,200 iterations). Passwords use Django’s default hasher (1,000,000 iterations).
+Always returns the same success message. The OTP is stored hashed with `pbkdf2_otp_sha256` (1,200 iterations). Passwords use Django’s default hasher (1,000,000 iterations). When `RESEND_API_KEY` is set, the code is emailed through Resend.
 
 ### Verify login OTP
 

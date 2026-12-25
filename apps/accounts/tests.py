@@ -1,8 +1,12 @@
+from unittest.mock import patch
+
 from django.contrib.auth.hashers import PBKDF2PasswordHasher
 from django.core import mail
+from django.core.mail import EmailMessage
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
+from apps.accounts.email_backend import ResendEmailBackend
 from apps.accounts.hashers import OTPHasher
 from apps.accounts.models import EmailOTP, User
 
@@ -86,3 +90,29 @@ class AuthAPITests(TestCase):
         user = User.objects.get(email="ada@example.com")
         self.assertTrue(user.password.startswith("pbkdf2_sha256$"))
         self.assertIn("$1000000$", user.password)
+
+
+class ResendEmailBackendTests(TestCase):
+    @override_settings(
+        RESEND_API_KEY="re_test_key",
+        DEFAULT_FROM_EMAIL="JobTracker <onboarding@resend.dev>",
+    )
+    @patch("apps.accounts.email_backend.urllib.request.urlopen")
+    def test_send_messages_posts_to_resend(self, urlopen):
+        urlopen.return_value.__enter__.return_value.read.return_value = b'{"id":"email_123"}'
+        message = EmailMessage(
+            subject="Your JobTracker login code",
+            body="Your JobTracker login code is 123456. It expires in 10 minutes.",
+            from_email="JobTracker <onboarding@resend.dev>",
+            to=["ada@example.com"],
+        )
+
+        sent = ResendEmailBackend().send_messages([message])
+
+        self.assertEqual(sent, 1)
+        request = urlopen.call_args.args[0]
+        self.assertEqual(request.full_url, "https://api.resend.com/emails")
+        self.assertEqual(request.get_header("Authorization"), "Bearer re_test_key")
+        payload = request.data.decode()
+        self.assertIn("ada@example.com", payload)
+        self.assertIn("123456", payload)

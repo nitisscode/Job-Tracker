@@ -30,6 +30,7 @@ def serialize_settings(settings_obj: UserSettings) -> dict:
         "default_page_size": settings_obj.default_page_size,
         "email_notifications": settings_obj.email_notifications,
         "default_job_status": settings_obj.default_job_status,
+        "autofill_enabled": settings_obj.autofill_enabled,
     }
 
 

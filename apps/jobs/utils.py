@@ -24,7 +24,8 @@ def normalize_job_url(url: str) -> str:
         if key.lower() not in TRACKING_PARAMS
     ]
     query = urlencode(query_pairs, doseq=True)
-    return urlunsplit((scheme, netloc, path, query, ""))
+    fragment = parts.fragment.split("?", 1)[0] if parts.fragment.startswith("/") else ""
+    return urlunsplit((scheme, netloc, path, query, fragment))
 
 
 def source_from_url(url: str) -> str:

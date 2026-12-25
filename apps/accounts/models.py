@@ -37,6 +37,7 @@ class UserSettings(models.Model):
     default_page_size = models.PositiveSmallIntegerField(default=20)
     email_notifications = models.BooleanField(default=True)
     default_job_status = models.CharField(max_length=32, blank=True, default="")
+    autofill_enabled = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
