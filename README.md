@@ -20,7 +20,8 @@ Job-Tracker/
 ├── docs/                    # Project documentation
 ├── .cursor/rules/           # Persistent project rules
 ├── manage.py
-├── docker-compose.yml       # Local PostgreSQL
+├── docker-compose.yml       # Local stack: database, API, dashboard, extension build
+├── Dockerfile               # Django API image
 ├── .gitignore
 ├── PROJECT_GUIDE.md
 └── README.md
@@ -34,7 +35,25 @@ Job-Tracker/
 
 Host port `5432` is already used on this machine, so JobTracker PostgreSQL is published on **5434**.
 
-## Setup
+## Run everything with Docker
+
+With `D:\projects\Job-Tracker-Web` and `D:\projects\Job-Tracker-ext` next to this folder, and `.env` configured:
+
+```powershell
+docker compose up -d --build
+```
+
+- Dashboard: http://localhost:5173
+- API: http://127.0.0.1:8000
+- PostgreSQL: `localhost:5434`
+- Redis: `127.0.0.1:6379`
+- Extension: built into `D:\projects\Job-Tracker-ext\dist`. Load that folder once from `chrome://extensions`, and click **Reload** there after each rebuild.
+
+The API applies migrations on start. With `APP_ENV=development`, uploaded resumes stay in `./media`. Production (`APP_ENV=production`) stores them in the Neon S3 bucket. Database data stays in the `jobtracker_data` volume.
+
+Stop the stack with `docker compose down`.
+
+## Setup without Docker for the API
 
 1. Copy the environment file and set real values:
 
@@ -44,10 +63,10 @@ copy .env.example .env
 
 Generate a Django secret key. Do not commit `.env`. Docker Compose and Django both read this file.
 
-2. Start PostgreSQL:
+2. Start PostgreSQL and Redis:
 
 ```powershell
-docker compose up -d db
+docker compose up -d db redis
 ```
 
 3. Create a virtual environment and install dependencies:
@@ -90,3 +109,4 @@ python manage.py runserver
 - [PROJECT_GUIDE.md](PROJECT_GUIDE.md) — architecture, phases, and workflow
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — current system design
 - [docs/API.md](docs/API.md) — implemented API endpoints
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — free deployment on Render, Neon, Netlify, and GitHub

@@ -37,6 +37,21 @@ class ApplicantProfile(models.Model):
         return f"Profile for {self.user.email}"
 
 
+class StoredFile(models.Model):
+    """File contents kept in the database when local disk storage is not persistent."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    name = models.CharField(max_length=255, unique=True)
+    content = models.BinaryField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "profiles_stored_file"
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class WorkExperience(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     profile = models.ForeignKey(ApplicantProfile, on_delete=models.CASCADE, related_name="experiences")

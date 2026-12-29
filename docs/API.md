@@ -117,3 +117,5 @@ Returns `{ "answers": [{ "index": 0, "question": "...", "answer": "..." }] }`. A
 ## Health
 
 `GET /api/health/`
+
+`GET /api/ping/` — keep-alive check that does not use the database or cache.

@@ -1,4 +1,6 @@
 from datetime import date
+from io import BytesIO
+from unittest.mock import MagicMock, patch
 
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -7,8 +9,9 @@ from django.test import TestCase
 
 from apps.accounts.models import User
 from apps.profiles.cache import get_cached_profile
-from apps.profiles.models import ApplicantProfile
+from apps.profiles.models import ApplicantProfile, StoredFile
 from apps.profiles.services import calculate_years_of_experience
+from apps.profiles.storage import DatabaseStorage, S3Storage
 
 
 class ProfileAPITests(TestCase):
@@ -233,3 +236,82 @@ class ProfileAPITests(TestCase):
         response = self.client.patch("/api/auth/settings/", {"autofill_enabled": True}, format="json")
         self.assertEqual(response.status_code, 200)
         self.assertTrue(response.data["autofill_enabled"])
+
+
+class DatabaseStorageTests(TestCase):
+    def test_resume_round_trip_with_database_storage(self):
+        field = ApplicantProfile._meta.get_field("resume")
+        original = field.storage
+        field.storage = DatabaseStorage()
+        try:
+            user = User.objects.create_user(email="store@example.com", password="StrongPass123!")
+            client = APIClient()
+            client.force_authenticate(user)
+            upload = SimpleUploadedFile("cv.pdf", b"%PDF-1.4 stored", content_type="application/pdf")
+            self.assertEqual(client.post("/api/profile/resume/", {"resume": upload}, format="multipart").status_code, 200)
+            self.assertEqual(StoredFile.objects.count(), 1)
+
+            download = client.get("/api/profile/resume/")
+            self.assertEqual(b"".join(download.streaming_content), b"%PDF-1.4 stored")
+
+            replacement = SimpleUploadedFile("cv.pdf", b"%PDF-1.4 new", content_type="application/pdf")
+            client.post("/api/profile/resume/", {"resume": replacement}, format="multipart")
+            self.assertEqual(StoredFile.objects.count(), 1)
+            download = client.get("/api/profile/resume/")
+            self.assertEqual(b"".join(download.streaming_content), b"%PDF-1.4 new")
+        finally:
+            field.storage = original
+
+
+class S3StorageTests(TestCase):
+    def test_resume_round_trip_and_presigned_url(self):
+        objects = {}
+        client = MagicMock()
+
+        def put_object(**kwargs):
+            objects[kwargs["Key"]] = kwargs["Body"]
+
+        def get_object(**kwargs):
+            return {"Body": BytesIO(objects[kwargs["Key"]])}
+
+        def head_object(**kwargs):
+            if kwargs["Key"] not in objects:
+                from botocore.exceptions import ClientError
+
+                raise ClientError({"Error": {"Code": "404"}, "ResponseMetadata": {"HTTPStatusCode": 404}}, "HeadObject")
+            return {"ContentLength": len(objects[kwargs["Key"]])}
+
+        def delete_object(**kwargs):
+            objects.pop(kwargs["Key"], None)
+
+        client.put_object.side_effect = put_object
+        client.get_object.side_effect = get_object
+        client.head_object.side_effect = head_object
+        client.delete_object.side_effect = delete_object
+        client.generate_presigned_url.return_value = "https://storage.example/assets/view"
+
+        field = ApplicantProfile._meta.get_field("resume")
+        original = field.storage
+        field.storage = S3Storage(bucket="assets")
+        try:
+            with patch("apps.profiles.storage.s3_client", return_value=client):
+                user = User.objects.create_user(email="s3@example.com", password="StrongPass123!")
+                client_api = APIClient()
+                client_api.force_authenticate(user)
+                upload = SimpleUploadedFile("cv.pdf", b"%PDF-1.4 s3", content_type="application/pdf")
+                self.assertEqual(client_api.post("/api/profile/resume/", {"resume": upload}, format="multipart").status_code, 200)
+                self.assertTrue(any(key.endswith("cv.pdf") for key in objects))
+
+                download = client_api.get("/api/profile/resume/")
+                self.assertEqual(b"".join(download.streaming_content), b"%PDF-1.4 s3")
+
+                profile = ApplicantProfile.objects.get(user=user)
+                self.assertEqual(profile.resume.storage.url(profile.resume.name), "https://storage.example/assets/view")
+                client.generate_presigned_url.assert_called_once()
+                _, url_kwargs = client.generate_presigned_url.call_args
+                self.assertEqual(client.generate_presigned_url.call_args.args[0], "get_object")
+                self.assertEqual(url_kwargs["ExpiresIn"], 3600)
+                self.assertEqual(url_kwargs["Params"]["Bucket"], "assets")
+                self.assertEqual(client.put_object.call_args.kwargs["Bucket"], "assets")
+        finally:
+            field.storage = original
