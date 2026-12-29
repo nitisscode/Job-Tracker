@@ -23,7 +23,8 @@ React dashboard          Chrome extension
 | Job models and job APIs | Implemented |
 | React dashboard | Separate repo: `D:\projects\Job-Tracker-Web` |
 | Chrome extension | Implemented in `D:\projects\Job-Tracker-ext` |
-| Redis, Celery, AI extraction | Later phases |
+| AI app | Gemini answers unmatched form fields and improves profile descriptions |
+| Redis, Celery, AI job extraction | Later phases |
 
 Local cache uses Django’s in-memory backend for OTP rate limits, settings, and dashboard stats. Redis can replace it later without changing API contracts.
 
@@ -38,7 +39,9 @@ Job-Tracker/
 │       └── production.py
 ├── apps/
 │   ├── accounts/           # Custom User
-│   └── jobs/               # Reserved for Phase 2
+│   ├── jobs/               # Job tracking
+│   ├── profiles/           # Applicant profile
+│   └── ai/                 # AI features
 ├── requirements/
 └── manage.py
 ```

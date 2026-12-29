@@ -208,6 +208,27 @@ class ProfileAPITests(TestCase):
         fetched = self.client.get("/api/profile/")
         self.assertEqual(fetched.data["skills"], ["Python", "Django"])
 
+    def test_salaries_can_be_saved_and_reject_negative_values(self):
+        response = self.client.patch(
+            "/api/profile/",
+            {"current_salary": "1200000.00", "expected_salary": "1500000.50"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["current_salary"], "1200000.00")
+        self.assertEqual(response.data["expected_salary"], "1500000.50")
+
+        cached = get_cached_profile(self.user.id)
+        self.assertEqual(cached["current_salary"], "1200000.00")
+        self.assertEqual(cached["expected_salary"], "1500000.50")
+
+        fetched = self.client.get("/api/profile/")
+        self.assertEqual(fetched.data["expected_salary"], "1500000.50")
+
+        invalid = self.client.patch("/api/profile/", {"current_salary": "-1"}, format="json")
+        self.assertEqual(invalid.status_code, 400)
+        self.assertIn("current_salary", invalid.data)
+
     def test_autofill_setting_can_be_toggled(self):
         response = self.client.patch("/api/auth/settings/", {"autofill_enabled": True}, format="json")
         self.assertEqual(response.status_code, 200)

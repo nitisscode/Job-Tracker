@@ -80,6 +80,32 @@ Jobs can come from any portal. If `source` is omitted, the API stores the job UR
 
 A user can only access their own jobs.
 
+## AI
+
+The Gemini API key stays on the server. These endpoints use the signed-in user's profile.
+
+`POST /api/ai/answers/`
+
+```json
+{
+  "questions": [{ "index": 0, "question": "Why do you want this role?", "current_value": "" }],
+  "job_title": "Backend Engineer",
+  "company_name": "Acme",
+  "job_description": "Build APIs.",
+  "job_url": "https://example.com/jobs/1"
+}
+```
+
+Returns `{ "answers": [{ "index": 0, "question": "...", "answer": "..." }] }`. At most 8 questions.
+
+`POST /api/ai/improve/`
+
+```json
+{ "kind": "about", "text": "Python developer." }
+```
+
+`kind` is `about` or `experience`. Optional `company_name` and `job_title` can be sent for experience text. Returns `{ "text": "..." }`.
+
 ## Dashboard
 
 `GET /api/dashboard/stats/`

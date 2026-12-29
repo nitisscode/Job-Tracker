@@ -18,6 +18,8 @@ class ApplicantProfile(models.Model):
     phone = models.CharField(max_length=32, blank=True, default="")
     location = models.CharField(max_length=255, blank=True, default="")
     current_title = models.CharField(max_length=255, blank=True, default="")
+    current_salary = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    expected_salary = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
     years_of_experience = models.PositiveSmallIntegerField(null=True, blank=True)
     about = models.TextField(blank=True, default="")
     linkedin_url = models.URLField(max_length=500, blank=True, default="")

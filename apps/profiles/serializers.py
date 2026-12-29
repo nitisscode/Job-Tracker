@@ -45,6 +45,12 @@ class ProfileUpdateSerializer(serializers.Serializer):
     phone = serializers.CharField(required=False, allow_blank=True, max_length=32)
     location = serializers.CharField(required=False, allow_blank=True, max_length=255)
     current_title = serializers.CharField(required=False, allow_blank=True, max_length=255)
+    current_salary = serializers.DecimalField(
+        required=False, allow_null=True, max_digits=12, decimal_places=2, min_value=0
+    )
+    expected_salary = serializers.DecimalField(
+        required=False, allow_null=True, max_digits=12, decimal_places=2, min_value=0
+    )
     years_of_experience = serializers.IntegerField(required=False, allow_null=True, min_value=0, max_value=60)
     about = serializers.CharField(required=False, allow_blank=True)
     linkedin_url = serializers.URLField(required=False, allow_blank=True, max_length=500)

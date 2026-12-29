@@ -83,6 +83,7 @@ python manage.py runserver
 - Activity history, dashboard stats, filtering, search, and pagination
 - JWT authentication, CORS for `localhost:5173` and the Chrome extension, OpenAPI docs, and health check
 - Chrome extension job saver in `D:\projects\Job-Tracker-ext`
+- Gemini-backed answers for unmatched application fields, and rewritten profile descriptions
 
 ## Documentation
 

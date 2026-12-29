@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.jobs",
     "apps.profiles",
+    "apps.ai",
 ]
 
 MIDDLEWARE = [
@@ -128,6 +129,9 @@ CACHES = {
 }
 
 RESEND_API_KEY = os.getenv("RESEND_API_KEY", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_API_URL = os.getenv("GEMINI_API_URL", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 if RESEND_API_KEY:
     EMAIL_BACKEND = os.getenv(
         "EMAIL_BACKEND",
@@ -167,6 +171,7 @@ REST_FRAMEWORK = {
         "anon": "60/min",
         "user": "120/min",
         "auth": "10/min",
+        "ai": "20/min",
     },
 }
 
