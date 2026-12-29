@@ -18,11 +18,14 @@ MIDDLEWARE = [
     *MIDDLEWARE[1:],  # noqa: F405
 ]
 
-env("AWS_REGION")  # noqa: F405
-env("AWS_ENDPOINT_URL_S3")  # noqa: F405
-env("AWS_ACCESS_KEY_ID")  # noqa: F405
-env("AWS_SECRET_ACCESS_KEY")  # noqa: F405
-env("AWS_S3_BUCKET")  # noqa: F405
+if not AWS_REGION:  # noqa: F405
+    raise RuntimeError("Missing AWS_REGION or S3_REGION")
+if not AWS_ENDPOINT_URL_S3:  # noqa: F405
+    raise RuntimeError("Missing AWS_ENDPOINT_URL_S3 or S3_ENDPOINT")
+if not AWS_ACCESS_KEY_ID:  # noqa: F405
+    raise RuntimeError("Missing AWS_ACCESS_KEY_ID or S3_ACCESS_KEY_ID")
+if not AWS_SECRET_ACCESS_KEY:  # noqa: F405
+    raise RuntimeError("Missing AWS_SECRET_ACCESS_KEY or S3_SECRET_ACCESS_KEY")
 
 STORAGES = {
     "default": {"BACKEND": "apps.profiles.storage.S3Storage"},

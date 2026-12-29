@@ -13,20 +13,20 @@ Free hosting layout:
 
 ## 1. Database on Neon
 
-Create a Neon project in the Singapore region and copy its connection string.
+Create a Neon project in the Singapore region. Use the same keys as local `.env`: `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`. Neon hosts get `sslmode=require` automatically.
 
 ## 2. API on Render
 
-Create a Blueprint from `nitisscode/Job-Tracker`. `render.yaml` creates the API and the cache. Fill in:
+Create a Blueprint from `nitisscode/Job-Tracker`. `render.yaml` creates the API and the cache. Production is configured only in the Render env (do not put prod secrets in local `.env`). Fill in the same names you use locally:
 
-- `DATABASE_URL`: the Neon connection string
+- `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` from Neon Postgres
 - `CORS_ALLOWED_ORIGINS`: the Netlify site URL, for example `https://your-site.netlify.app`
 - `RESEND_API_KEY` and `GEMINI_API_KEY`
-- `AWS_REGION`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_S3_BUCKET` from Neon Object Storage
+- Object storage from the Neon **storage credential** (not the Postgres keys): `AWS_REGION` / `S3_REGION`, `AWS_ENDPOINT_URL_S3` / `S3_ENDPOINT`, `AWS_ACCESS_KEY_ID` / `S3_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` / `S3_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET` / `S3_BUCKET`
 
 Check `https://<api>.onrender.com/api/health/`.
 
-In production, `APP_ENV=production` stores resumes in the Neon S3 bucket (`AWS_S3_BUCKET`, default `assets`). Local development uses `APP_ENV=development` and files on disk in `media/`.
+Resumes use the Neon bucket when those storage keys are set; otherwise files go to local `media/`.
 
 ## 3. Keep the API awake
 

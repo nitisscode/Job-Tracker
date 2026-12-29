@@ -29,6 +29,14 @@ def env_list(name: str, default: str = "") -> list[str]:
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
+def env_first(*names: str, default: str = "") -> str:
+    for name in names:
+        value = os.getenv(name, "")
+        if value:
+            return value
+    return default
+
+
 SECRET_KEY = env("DJANGO_SECRET_KEY")
 DEBUG = env_bool("DJANGO_DEBUG", default=False)
 ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", default="localhost,127.0.0.1")
@@ -82,33 +90,42 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
-DATABASE_URL = os.getenv("DATABASE_URL", "")
-if DATABASE_URL:
-    _db = urlparse(DATABASE_URL)
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": unquote(_db.path.lstrip("/")),
-            "USER": unquote(_db.username or ""),
-            "PASSWORD": unquote(_db.password or ""),
-            "HOST": _db.hostname or "",
-            "PORT": str(_db.port or 5432),
-            "OPTIONS": dict(parse_qsl(_db.query)),
-            "CONN_HEALTH_CHECKS": True,
-            "DISABLE_SERVER_SIDE_CURSORS": "-pooler" in (_db.hostname or ""),
-        }
+def postgres_from_env() -> dict:
+    database_url = os.getenv("DATABASE_URL", "")
+    if database_url:
+        parsed = urlparse(database_url)
+        name = unquote(parsed.path.lstrip("/"))
+        user = unquote(parsed.username or "")
+        password = unquote(parsed.password or "")
+        host = parsed.hostname or ""
+        port = str(parsed.port or 5432)
+        options = dict(parse_qsl(parsed.query))
+    else:
+        name = env("DB_NAME")
+        user = env("DB_USER")
+        password = env("DB_PASSWORD")
+        host = env("DB_HOST", default="localhost")
+        port = env("DB_PORT", default="5432")
+        options = {}
+    sslmode = os.getenv("DB_SSLMODE", "")
+    if not sslmode and "neon.tech" in host:
+        sslmode = "require"
+    if sslmode:
+        options.setdefault("sslmode", sslmode)
+    return {
+        "ENGINE": "django.db.backends.postgresql",
+        "NAME": name,
+        "USER": user,
+        "PASSWORD": password,
+        "HOST": host,
+        "PORT": port,
+        "OPTIONS": options,
+        "CONN_HEALTH_CHECKS": True,
+        "DISABLE_SERVER_SIDE_CURSORS": "-pooler" in host,
     }
-else:
-    DATABASES = {
-        "default": {
-            "ENGINE": "django.db.backends.postgresql",
-            "NAME": env("DB_NAME"),
-            "USER": env("DB_USER"),
-            "PASSWORD": env("DB_PASSWORD"),
-            "HOST": env("DB_HOST", default="localhost"),
-            "PORT": env("DB_PORT", default="5432"),
-        }
-    }
+
+
+DATABASES = {"default": postgres_from_env()}
 
 AUTH_USER_MODEL = "accounts.User"
 
@@ -143,23 +160,23 @@ KEEPALIVE_URL = os.getenv("KEEPALIVE_URL", "")
 KEEPALIVE_INTERVAL_SECONDS = int(os.getenv("KEEPALIVE_INTERVAL_SECONDS", "600"))
 
 APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
-AWS_REGION = os.getenv("AWS_REGION", "")
-AWS_ENDPOINT_URL_S3 = os.getenv("AWS_ENDPOINT_URL_S3", "")
-AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "")
-AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "")
-AWS_S3_BUCKET = os.getenv("AWS_S3_BUCKET", "assets")
+# Neon Object Storage is S3-compatible. Neon console fields map as:
+# token_id → AWS_ACCESS_KEY_ID, s3_secret_access_key → AWS_SECRET_ACCESS_KEY,
+# s3_endpoint → AWS_ENDPOINT_URL_S3, region → AWS_REGION.
+AWS_REGION = env_first("AWS_REGION", "S3_REGION")
+AWS_ENDPOINT_URL_S3 = env_first("AWS_ENDPOINT_URL_S3", "S3_ENDPOINT")
+AWS_ACCESS_KEY_ID = env_first("AWS_ACCESS_KEY_ID", "S3_ACCESS_KEY_ID")
+AWS_SECRET_ACCESS_KEY = env_first("AWS_SECRET_ACCESS_KEY", "S3_SECRET_ACCESS_KEY")
+AWS_S3_BUCKET = env_first("AWS_S3_BUCKET", "S3_BUCKET") or "assets"
 AWS_S3_PRESIGNED_EXPIRES = int(os.getenv("AWS_S3_PRESIGNED_EXPIRES", "3600"))
 
-if APP_ENV == "production":
-    STORAGES = {
-        "default": {"BACKEND": "apps.profiles.storage.S3Storage"},
-        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
-    }
-else:
-    STORAGES = {
-        "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
-    }
+_use_object_storage = bool(AWS_ENDPOINT_URL_S3 and AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY)
+STORAGES = {
+    "default": {
+        "BACKEND": "apps.profiles.storage.S3Storage" if _use_object_storage else "django.core.files.storage.FileSystemStorage"
+    },
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

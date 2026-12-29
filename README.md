@@ -49,7 +49,7 @@ docker compose up -d --build
 - Redis: `127.0.0.1:6379`
 - Extension: built into `D:\projects\Job-Tracker-ext\dist`. Load that folder once from `chrome://extensions`, and click **Reload** there after each rebuild.
 
-The API applies migrations on start. With `APP_ENV=development`, uploaded resumes stay in `./media`. Production (`APP_ENV=production`) stores them in the Neon S3 bucket. Database data stays in the `jobtracker_data` volume.
+The API applies migrations on start. Uploaded resumes stay in `./media` unless object-storage keys are set. Database data stays in the `jobtracker_data` volume.
 
 Stop the stack with `docker compose down`.
 

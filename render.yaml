@@ -29,8 +29,16 @@ services:
         value: assets
       - key: DJANGO_SECRET_KEY
         generateValue: true
-      - key: DATABASE_URL
+      - key: DB_NAME
         sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
       - key: REDIS_URL
         fromService:
           type: keyvalue
