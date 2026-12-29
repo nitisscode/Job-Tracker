@@ -160,14 +160,26 @@ KEEPALIVE_URL = os.getenv("KEEPALIVE_URL", "")
 KEEPALIVE_INTERVAL_SECONDS = int(os.getenv("KEEPALIVE_INTERVAL_SECONDS", "600"))
 
 APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
-# Neon Object Storage is S3-compatible. Neon console fields map as:
+
+
+def infer_s3_region(endpoint: str) -> str:
+    host = urlparse(endpoint).hostname or ""
+    parts = host.split(".")
+    if "aws" in parts:
+        index = parts.index("aws")
+        if index:
+            return parts[index - 1]
+    return ""
+
+
+# Neon Object Storage is S3-compatible. Neon still emits AWS_* names.
 # token_id → AWS_ACCESS_KEY_ID, s3_secret_access_key → AWS_SECRET_ACCESS_KEY,
 # s3_endpoint → AWS_ENDPOINT_URL_S3, region → AWS_REGION.
-AWS_REGION = env_first("AWS_REGION", "S3_REGION")
 AWS_ENDPOINT_URL_S3 = env_first("AWS_ENDPOINT_URL_S3", "S3_ENDPOINT")
 AWS_ACCESS_KEY_ID = env_first("AWS_ACCESS_KEY_ID", "S3_ACCESS_KEY_ID")
 AWS_SECRET_ACCESS_KEY = env_first("AWS_SECRET_ACCESS_KEY", "S3_SECRET_ACCESS_KEY")
 AWS_S3_BUCKET = env_first("AWS_S3_BUCKET", "S3_BUCKET") or "assets"
+AWS_REGION = env_first("AWS_REGION", "S3_REGION") or infer_s3_region(AWS_ENDPOINT_URL_S3)
 AWS_S3_PRESIGNED_EXPIRES = int(os.getenv("AWS_S3_PRESIGNED_EXPIRES", "3600"))
 
 _use_object_storage = bool(AWS_ENDPOINT_URL_S3 and AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY)

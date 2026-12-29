@@ -41,6 +41,16 @@ class PingTests(SimpleTestCase):
         self.assertEqual(response.json(), {"status": "ok"})
 
 
+class ObjectStorageSettingsTests(SimpleTestCase):
+    def test_region_is_read_from_neon_endpoint_host(self):
+        from config.settings.base import infer_s3_region
+
+        self.assertEqual(
+            infer_s3_region("https://br-x.storage.c-2.ap-southeast-1.aws.neon.tech"),
+            "ap-southeast-1",
+        )
+
+
 class KeepAliveTests(SimpleTestCase):
     def setUp(self):
         from config import keepalive

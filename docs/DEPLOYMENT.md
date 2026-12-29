@@ -22,11 +22,19 @@ Create a Blueprint from `nitisscode/Job-Tracker`. `render.yaml` creates the API 
 - `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` from Neon Postgres
 - `CORS_ALLOWED_ORIGINS`: the Netlify site URL, for example `https://your-site.netlify.app`
 - `RESEND_API_KEY` and `GEMINI_API_KEY`
-- Object storage from the Neon **storage credential** (not the Postgres keys): `AWS_REGION` / `S3_REGION`, `AWS_ENDPOINT_URL_S3` / `S3_ENDPOINT`, `AWS_ACCESS_KEY_ID` / `S3_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` / `S3_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET` / `S3_BUCKET`
+- Neon **Object Storage** (optional). This is not an AWS account. Neon uses `AWS_*` names because the API is S3-compatible. In the Neon console: enable Object Storage, create a bucket, create a credential with `storage:read` and `storage:write`, then on Render set:
+
+  | Neon field | Render env |
+  | --- | --- |
+  | `region` | `AWS_REGION` |
+  | `s3_endpoint` | `AWS_ENDPOINT_URL_S3` |
+  | `token_id` | `AWS_ACCESS_KEY_ID` |
+  | `s3_secret_access_key` | `AWS_SECRET_ACCESS_KEY` |
+  | bucket name | `AWS_S3_BUCKET` (`assets` is fine) |
+
+  If these are unset, resumes are stored in Postgres so the API still boots.
 
 Check `https://<api>.onrender.com/api/health/`.
-
-Resumes use the Neon bucket when those storage keys are set; otherwise files go to local `media/`.
 
 ## 3. Keep the API awake
 
