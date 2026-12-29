@@ -22,7 +22,7 @@ STORAGES = {
     "default": {
         "BACKEND": (
             "apps.profiles.storage.S3Storage"
-            if _use_object_storage  # noqa: F405
+            if USE_OBJECT_STORAGE  # noqa: F405
             else "apps.profiles.storage.DatabaseStorage"
         )
     },

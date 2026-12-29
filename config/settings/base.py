@@ -182,10 +182,10 @@ AWS_S3_BUCKET = env_first("AWS_S3_BUCKET", "S3_BUCKET") or "assets"
 AWS_REGION = env_first("AWS_REGION", "S3_REGION") or infer_s3_region(AWS_ENDPOINT_URL_S3)
 AWS_S3_PRESIGNED_EXPIRES = int(os.getenv("AWS_S3_PRESIGNED_EXPIRES", "3600"))
 
-_use_object_storage = bool(AWS_ENDPOINT_URL_S3 and AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY)
+USE_OBJECT_STORAGE = bool(AWS_ENDPOINT_URL_S3 and AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY)
 STORAGES = {
     "default": {
-        "BACKEND": "apps.profiles.storage.S3Storage" if _use_object_storage else "django.core.files.storage.FileSystemStorage"
+        "BACKEND": "apps.profiles.storage.S3Storage" if USE_OBJECT_STORAGE else "django.core.files.storage.FileSystemStorage"
     },
     "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
 }
